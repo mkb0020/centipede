@@ -42,6 +42,43 @@
     }
 
 body { margin: 0; overflow: hidden; font-family: 'SpaceLettersReg'; }
+
+#rotate-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            background: #050b1a;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 24px;
+            color: var(--BohrsBabyBlue);
+            font-family: 'SpaceLettersReg';
+            text-align: center;
+        }
+#rotate-overlay .rotate-icon {
+            font-size: 64px;
+            animation: rotate-hint 2s ease-in-out infinite;
+            display: block;
+        }
+#rotate-overlay strong{
+    font-family: 'SpaceLettersBold';
+}
+#rotate-overlay p {
+            font-size: 18px;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            margin: 0;
+            opacity: 0.85;
+        }
+@keyframes rotate-hint {
+            0%   { transform: rotate(0deg); }
+            40%  { transform: rotate(90deg); }
+            60%  { transform: rotate(90deg); }
+            100% { transform: rotate(0deg); }
+        }
+
 #start-screen {
             position: fixed;
             top: 0;

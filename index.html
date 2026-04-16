@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
     <link rel="stylesheet" href="assets/css/style.css">
     <title>PRISM CRAWL</title>
+
 </head>
 <body>
 
@@ -24,6 +25,12 @@
         <button id="restart-btn">PLAY AGAIN</button>
     </div>
     <div id="death-flash"></div>
+
+    <div id="rotate-overlay">
+        <span class="rotate-icon">📱</span>
+        <p><strong>Put that thang down. <br> Flip it. <br>And Reverse it.</strong></p>
+        <p>Rotate to landscape</p>
+    </div>
 
     <div id="start-screen">
         <div class="start-card">
@@ -776,16 +783,62 @@
         document.addEventListener('mouseleave', () => { mouseInside = false; });
         window.addEventListener('blur', () => { mouseInside = false; });
 
-        function onWindowResize() {
-            const aspect = window.innerWidth / window.innerHeight;
+        // ─── PORTRAIT OVERLAY ────────────────────────────────────────────────────────
+        const rotateOverlay = document.getElementById('rotate-overlay');
+        function isMobileDevice() {
+            return /Mobi|Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || window.matchMedia('(pointer: coarse)').matches;
+        }
+        function checkOrientation() {
+            if (isMobileDevice() && window.innerHeight > window.innerWidth) {
+                rotateOverlay.style.display = 'flex';
+            } else {
+                rotateOverlay.style.display = 'none';
+            }
+        }
+        checkOrientation();
+
+        // RESIZE / ORIENTATION - setTimeout - LETS BROWSER FINISH UPDATING innerWidth/innerHeight AFTER A DEVICE ROTATES - SO THREE.js DOESN"T FILL ONLY HALF SCREEN
+        function applyResize() {
+            const w = window.innerWidth;
+            const h = window.innerHeight;
+            const aspect = w / h;
             camera.left   = -WORLD_HEIGHT * aspect / 2;
             camera.right  =  WORLD_HEIGHT * aspect / 2;
             camera.top    =  WORLD_HEIGHT / 2;
             camera.bottom = -WORLD_HEIGHT / 2;
             camera.updateProjectionMatrix();
-            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setSize(w, h);
+            checkOrientation();
+        }
+        function onWindowResize() {
+            setTimeout(applyResize, 200);
         }
         window.addEventListener('resize', onWindowResize);
+        window.addEventListener('orientationchange', () => setTimeout(applyResize, 200));
+
+        // ─── TOUCH CONTROLS ──────────────────────────────────────────────────────────
+        function getTouchPos(e) {
+            const t = e.touches[0];
+            return { x: t.clientX, y: t.clientY };
+        }
+        window.addEventListener('touchstart', (e) => {
+            const pos = getTouchPos(e);
+            mouseScreen.set(pos.x, pos.y);
+            mouseInside = true;
+            startAmbient();
+        }, { passive: true });
+        window.addEventListener('touchmove', (e) => {
+            e.preventDefault();
+            const pos = getTouchPos(e);
+            mouseScreen.set(pos.x, pos.y);
+            mouseInside = true;
+        }, { passive: false });
+        window.addEventListener('touchend', () => {
+            mouseInside = false;
+        }, { passive: true });
+        window.addEventListener('touchcancel', () => {
+            mouseInside = false;
+        }, { passive: true });
 
         //  ANIMATE LOOP 
         let lastTime = performance.now() / 1000;
